@@ -1,12 +1,19 @@
 import pygame
 import random
 import math
+import sys
 
 def main():
     pygame.init()
+
+    width = 800
+    height = 600
     pygame.display.set_caption("BasketBall Game")
-    resolution = (800, 600)
-    screen = pygame.display.set_mode(resolution)
+    screen = pygame.display.set_mode((width, height))
+
+    clock = pygame.time.Clock()
+    font = pygame.font.SysFont(None, 28)
+
     running = True
     while running:
         for event in pygame.event.get():
