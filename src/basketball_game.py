@@ -69,10 +69,10 @@ def main():
     clock = pygame.time.Clock()
     font = pygame.font.SysFont(None, 28)
 
-    basketball = Basketball(50, 500, 15)
+    basketball = Basketball(50, 485, 15)
 
     ball_x = 50
-    ball_y = 500
+    ball_y = 485
 
     time = 0
 
@@ -82,7 +82,11 @@ def main():
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
+
+        #Screen Draw
         screen.fill(sky_blue)
+        pygame.draw.rect(screen, gray,(0, 502, width, height - 502))
+        pygame.draw.line(screen, black, (0, 500), (width, 500), 4)
         basketball.draw(screen)
         pygame.display.flip()
     pygame.quit()
