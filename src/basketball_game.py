@@ -3,6 +3,22 @@ import random
 import math
 import sys
 
+#Colors
+sky_blue = (135, 206, 234)
+gray = (130, 130, 130)
+black = (20, 20, 20)
+orange = (230, 110, 25)
+dark_orange = (180, 65, 10)
+
+#Physics inputs
+power = 50
+angle = 45
+gravity = 9.81
+scale = 4
+
+#Simulation Speed
+sim_speed = 1
+
 def main():
     pygame.init()
 
