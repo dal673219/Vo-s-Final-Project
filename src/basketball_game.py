@@ -73,21 +73,83 @@ def draw_text(text, x, y, color=black):
     screen.blit(image, (x, y))
 
 def main():
-    global ball_x, ball_y, running_simulation
+    global ball_x, ball_y, running_simulation, power, angle, time
 
     basketball = Basketball(50, 485, 15)
-
     ball_x = 50
     ball_y = 485
-
     time = 0
-
     running = True
     running_simulation = False
+
+    def reset_simulation():
+        global time, ball_x, ball_y, running_simulation
+        time = 0
+        ball_x = 50
+        ball_y = 485
+        basketball.update_position(ball_x, ball_y)
+        running_simulation = False
+    
     while running:
+        dt = clock.tick(60) / 1000
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
+            if event.type == pygame.KEYDOWN:
+
+                # Increase power
+                if event.key == pygame.K_UP:
+                    power += 5
+                    reset_simulation()
+
+                # Decrease power
+                if event.key == pygame.K_DOWN:
+                    power = max(5, power - 5)
+                    reset_simulation()
+
+                # Increase angle
+                if event.key == pygame.K_RIGHT:
+                    angle = min(90, angle + 5)
+                    reset_simulation()
+
+                # Decrease angle
+                if event.key == pygame.K_LEFT:
+                    angle = max(0, angle - 5)
+                    reset_simulation()
+
+                # Throw basketball
+                if event.key == pygame.K_SPACE:
+                    reset_simulation()
+                    running_simulation = True
+
+                # Reset
+                if event.key == pygame.K_r:
+                    reset_simulation()
+        if running_simulation:
+
+            time += dt * sim_speed
+
+            radians = math.radians(angle)
+
+            velocity_x = power * math.cos(radians)
+            velocity_y = power * math.sin(radians)
+
+            distance_x = velocity_x * time
+
+            distance_y = (velocity_y * time - 0.5 * gravity * time**2)
+
+            ball_x = 50 + distance_x * scale
+            ball_y = 485 - distance_y * scale
+
+            # Ground collision
+            if ball_y >= 485:
+                reset_simulation()
+
+            # Screen boundaries
+            elif ball_x > width or ball_y < 0:
+                reset_simulation()
+
+            basketball.update_position(ball_x, ball_y)
 
         #Screen Draw
         screen.fill(sky_blue)
