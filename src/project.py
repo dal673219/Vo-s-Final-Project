@@ -199,6 +199,9 @@ def main():
     score = 0
     shots = 0
     shot_scored = False
+    time_limit = 60
+    time_remaining = time_limit
+    game_over = False
     confetti_particles = []
     backboard = pygame.Rect(680, 300, 12, 100)
     left_rim = (620, 365)
@@ -232,6 +235,10 @@ def main():
         running_simulation = False
     while running:
         dt = clock.tick(60) / 1000
+        if not game_over:
+            time_remaining = max(0, time_remaining - dt)
+            if time_remaining <= 0:
+                game_over = True
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
@@ -249,7 +256,7 @@ def main():
                 if event.key == pygame.K_DOWN and not running_simulation:
                     angle = max(0, angle - 5)
                 # Throw basketball
-                if event.key == pygame.K_SPACE and not running_simulation:
+                if event.key == pygame.K_SPACE and not running_simulation and not game_over:
                     radians = math.radians(angle)
                     effective_power = power * ball.power_multiplier
                     velocity_x = effective_power * math.cos(radians) * scale
@@ -258,7 +265,7 @@ def main():
                     shots += 1
                     running_simulation = True
 
-        if running_simulation:
+        if running_simulation and not game_over:
             step = dt * sim_speed
             prev_ball_x = ball_x
             prev_ball_y = ball_y
@@ -370,6 +377,10 @@ def main():
         # Scoreboard
         draw_text(f"Score: {score}", 650, 30)
         draw_text(f"Shots: {shots}", 650, 65)
+        draw_text(f"Time: {math.ceil(time_remaining)}s", 650, 100)
+        if game_over:
+            draw_text("GAME OVER!", 300, 250)
+            draw_text(f"Final Score: {score}", 300, 285)
         # Manual Guide
         draw_text("UP/DOWN = Change Angle", 30, 160)
         draw_text("LEFT/RIGHT = Change Power", 30, 190)
