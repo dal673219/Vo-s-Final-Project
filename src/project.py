@@ -257,9 +257,6 @@ def main():
                     shot_scored = False
                     shots += 1
                     running_simulation = True
-                # Reset
-                if event.key == pygame.K_r:
-                    reset_simulation()
 
         if running_simulation:
             step = dt * sim_speed
@@ -377,7 +374,6 @@ def main():
         draw_text("UP/DOWN = Change Angle", 30, 160)
         draw_text("LEFT/RIGHT = Change Power", 30, 190)
         draw_text("SPACE = Throw Basketball", 30, 220)
-        draw_text("R = Randomize Ball", 30, 250)
         pygame.display.flip()
     pygame.quit()
     sys.exit()
