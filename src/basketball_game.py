@@ -5,7 +5,7 @@ import sys
 
 pygame.init()
 
-#Screen Settings
+# Screen Settings
 width = 800
 height = 600
 pygame.display.set_caption("BasketBall Game")
@@ -14,20 +14,20 @@ screen = pygame.display.set_mode((width, height))
 clock = pygame.time.Clock()
 font = pygame.font.SysFont(None, 28)
 
-#Colors
+# Colors
 sky_blue = (135, 206, 234)
 gray = (130, 130, 130)
 black = (20, 20, 20)
 orange = (230, 110, 25)
 dark_orange = (180, 65, 10)
 
-#Physics inputs
+# Physics inputs
 power = 50
 angle = 45
 gravity = 9.81
 scale = 4
 
-#Simulation Speed
+# Simulation Speed
 sim_speed = 1
 
 class Basketball:
@@ -176,7 +176,14 @@ def main():
                 int(ball_y - arrow_length * math.sin(radians)))
             # Draw directional arrow
             draw_arrow(screen, black, (int(ball_x), int(ball_y)), arrow_end,3)
-
+        # Manual Guide
+        draw_text("Basketball Game", 280, 25)
+        draw_text(f"Power: {power} m/s", 30, 80)
+        draw_text(f"Angle: {angle} degrees", 30, 115)
+        draw_text("UP/DOWN = Change Power", 30, 160)
+        draw_text("LEFT/RIGHT = Change Angle", 30, 190)
+        draw_text("SPACE = Throw Basketball", 30, 220)
+        draw_text("R = Reset", 30, 250)
         pygame.display.flip()
     pygame.quit()
     sys.exit()
