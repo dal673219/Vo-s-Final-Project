@@ -87,11 +87,8 @@ class TennisBall:
         x = int(self.x)
         y = int(self.y)
         r = self.radius
-        # Tennis ball body
         pygame.draw.circle(surface, (195, 220, 55), (x, y), r)
-        # Outline
         pygame.draw.circle(surface, (100, 120, 30), (x, y), r, 1)
-        # Curved white seams
         left_points = []
         right_points = []
         for i in range(41):
@@ -106,6 +103,33 @@ class TennisBall:
         pygame.draw.lines(surface, (255, 255, 255),
                           False, right_points, 2)
         
+    def update_position(self, x, y):
+        self.x = x
+        self.y = y
+
+class BowlingBall:
+    def __init__(self, x, y, radius=18):
+        self.x = x
+        self.y = y
+        self.radius = radius
+        self.name = "Bowling Ball"
+        self.power_multiplier = 0.6
+        self.bounce = 0.25
+    def draw(self, surface):
+        x = int(self.x)
+        y = int(self.y)
+        r = self.radius
+        pygame.draw.circle(surface, (45, 45, 65), (x, y), r)
+        pygame.draw.circle(surface, (15, 15, 20), (x, y), r, 2)
+        pygame.draw.ellipse(surface, (95, 95, 115),
+            (x - r * 0.65, y - r * 0.7, r * 0.7, r * 0.3))
+        hole_radius = max(2, int(r * 0.13))
+        pygame.draw.circle(surface, (10, 10, 15),
+            (int(x - r * 0.2), int(y - r * 0.4)), hole_radius)
+        pygame.draw.circle(surface, (10, 10, 15),
+            (int(x + r * 0.2), int(y - r * 0.4)),hole_radius)
+        pygame.draw.circle(surface, (10, 10, 15),
+            (x, int(y + r * 0.1)), hole_radius + 1)
     def update_position(self, x, y):
         self.x = x
         self.y = y
@@ -136,42 +160,31 @@ class Confetti:
              self.size, self.size))
         
 def draw_text(text, x, y, color=black):
-
     image = font.render(text, True, color)
     screen.blit(image, (x, y))
 
 def draw_arrow(surface, color, start, end, width=3):
-
     pygame.draw.line(surface, color, start, end, width)
-
     arrow_angle = math.atan2(end[1] - start[1], end[0] - start[0])
-
     arrow_length = 12
     arrow_angle_size = math.pi / 6
-
     left = (end[0] - arrow_length * math.cos(arrow_angle - arrow_angle_size),
         end[1] - arrow_length * math.sin(arrow_angle - arrow_angle_size))
-
     right = (end[0] - arrow_length * math.cos(arrow_angle + arrow_angle_size),
         end[1] - arrow_length * math.sin(arrow_angle + arrow_angle_size))
 
     pygame.draw.polygon(surface, color, [end, left, right])
 
 def draw_hoop(surface):
-
     # Vertical support pole
     pygame.draw.rect(surface, dark_gray, (720, 320, 15, 180))
-
     # Horizontal support connecting pole to backboard
     pygame.draw.rect(surface, dark_gray, (685, 330, 50, 12))
-
     # Backboard
     pygame.draw.rect(surface, white, (680, 300, 12, 100))
     pygame.draw.rect(surface, black,(680, 300, 12, 100),3)
-
     # Rim
     pygame.draw.line( surface, orange, (620, 365), (680, 365),5)
-
     # Net
     pygame.draw.line(surface, white, (625, 370), (635, 415),2)
     pygame.draw.line(surface, white, (675, 370),(665, 415), 2)
@@ -196,7 +209,7 @@ def main():
     velocity_y = 0
     ball_x = 50
     ball_y = 500
-    ball = random.choice([Basketball, TennisBall])(ball_x, ball_y)
+    ball = random.choice([Basketball, TennisBall, BowlingBall])(ball_x, ball_y)
     ball_y = 500 - ball.radius
     ball.update_position(ball_x, ball_y)
     time = 0
@@ -208,7 +221,7 @@ def main():
         time = 0
         ball_x = 50
         # Randomly select a new ball
-        ball = random.choice([Basketball, TennisBall])(ball_x, 500)
+        ball = random.choice([Basketball, TennisBall, BowlingBall])(ball_x, 500)
         # Position the ball on the ground
         ball_y = 500 - ball.radius
         ball.update_position(ball_x, ball_y)
@@ -364,7 +377,7 @@ def main():
         draw_text("UP/DOWN = Change Power", 30, 160)
         draw_text("LEFT/RIGHT = Change Angle", 30, 190)
         draw_text("SPACE = Throw Basketball", 30, 220)
-        draw_text("R = Reset", 30, 250)
+        draw_text("R = Randomize Ball", 30, 250)
         pygame.display.flip()
     pygame.quit()
     sys.exit()
