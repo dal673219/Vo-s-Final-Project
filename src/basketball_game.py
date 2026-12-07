@@ -17,9 +17,11 @@ font = pygame.font.SysFont(None, 28)
 # Colors
 sky_blue = (135, 206, 234)
 gray = (130, 130, 130)
+dark_gray=(80, 80, 80)
 black = (20, 20, 20)
 orange = (230, 110, 25)
 dark_orange = (180, 65, 10)
+white = (255, 255, 255)
 
 # Physics inputs
 power = 50
@@ -88,6 +90,29 @@ def draw_arrow(surface, color, start, end, width=3):
         end[1] - arrow_length * math.sin(arrow_angle + arrow_angle_size))
 
     pygame.draw.polygon(surface, color, [end, left, right])
+
+def draw_hoop(surface):
+
+    # Vertical support pole
+    pygame.draw.rect(surface, dark_gray, (720, 320, 15, 180))
+
+    # Horizontal support connecting pole to backboard
+    pygame.draw.rect(surface, dark_gray, (685, 330, 50, 12))
+
+    # Backboard
+    pygame.draw.rect(surface, white, (680, 300, 12, 100))
+    pygame.draw.rect(surface, black,(680, 300, 12, 100),3)
+
+    # Rim
+    pygame.draw.line( surface, orange, (620, 365), (680, 365),5)
+
+    # Net
+    pygame.draw.line(surface, white, (625, 370), (635, 415),2)
+    pygame.draw.line(surface, white, (675, 370),(665, 415), 2)
+    pygame.draw.line(surface, white, (635, 415), (665, 415),2)
+    pygame.draw.line(surface, white, (635, 370), (665, 370),2)
+    pygame.draw.line(surface, white, (635, 370), (650, 415), 2)
+    pygame.draw.line(surface, white, (665, 370), (650, 415), 2)
 
 def main():
     global ball_x, ball_y, running_simulation, power, angle, time
@@ -162,10 +187,11 @@ def main():
 
             basketball.update_position(ball_x, ball_y)
 
-        #Screen Draw
+        # Screen Draw
         screen.fill(sky_blue)
         pygame.draw.rect(screen, gray,(0, 502, width, height - 502))
         pygame.draw.line(screen, black, (0, 500), (width, 500), 4)
+        draw_hoop(screen)
         basketball.draw(screen)
         if not running_simulation:
             radians = math.radians(angle)
