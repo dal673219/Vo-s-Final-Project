@@ -19,6 +19,15 @@ scale = 4
 #Simulation Speed
 sim_speed = 1
 
+#Screen Settings
+width = 800
+height = 600
+pygame.display.set_caption("BasketBall Game")
+screen = pygame.display.set_mode((width, height))
+
+clock = pygame.time.Clock()
+font = pygame.font.SysFont(None, 28)
+
 class Basketball:
     def __init__(self, x, y, radius):
         self.x = x
@@ -56,23 +65,19 @@ class Basketball:
         self.x = x
         self.y = y
 
+def draw_text(text, x, y, color=black):
+    image = font.render(text, True, color)
+    screen.blit(image, (x, y))
+
 def main():
     pygame.init()
 
     global ball_x, ball_y, running_simulation
 
-    width = 800
-    height = 600
-    pygame.display.set_caption("BasketBall Game")
-    screen = pygame.display.set_mode((width, height))
-
-    clock = pygame.time.Clock()
-    font = pygame.font.SysFont(None, 28)
-
-    basketball = Basketball(50, 485, 15)
+    basketball = Basketball(50, 48, 15)
 
     ball_x = 50
-    ball_y = 485
+    ball_y = 480
 
     time = 0
 
@@ -91,6 +96,8 @@ def main():
         pygame.display.flip()
     pygame.quit()
     sys.exit()
+
+
 
 if __name__ == "__main__":
     main()
