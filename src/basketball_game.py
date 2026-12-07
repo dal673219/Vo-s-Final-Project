@@ -118,16 +118,21 @@ def main():
     global ball_x, ball_y, running_simulation, power, angle, time
 
     score = 0
-    shots_made = 0
-    shots_taken = 0
+    shots = 0
     shot_scored = False
     basketball = Basketball(50, 485, 15)
+    backboard = pygame.Rect(680, 300, 12, 100)
+    left_rim = (620, 365)
+    right_rim = (680, 365)
+    rim_radius = 4
+    bounce = 0.65
+    velocity_x = 0
+    velocity_y = 0
     ball_x = 50
     ball_y = 485
     time = 0
     running = True
     running_simulation = False
-
     def reset_simulation():
         global time, ball_x, ball_y, running_simulation
         time = 0
@@ -135,9 +140,6 @@ def main():
         ball_y = 485
         basketball.update_position(ball_x, ball_y)
         running_simulation = False
-
-    previous_ball_x = ball_x
-
     while running:
         dt = clock.tick(60) / 1000
         for event in pygame.event.get():
@@ -163,35 +165,63 @@ def main():
                 # Throw basketball
                 if event.key == pygame.K_SPACE:
                     reset_simulation()
+                    radians = math.radians(angle)
+                    velocity_x = power * math.cos(radians) * scale
+                    velocity_y = -power * math.sin(radians) * scale
+                    shot_scored = False
+                    shots += 1
                     running_simulation = True
                 # Reset
                 if event.key == pygame.K_r:
                     reset_simulation()
-                if event.key == pygame.K_SPACE:
-                    reset_simulation()
-                    shot_scored = False
-                    shots_taken += 1
-                    running_simulation = True
 
         if running_simulation:
-            time += dt * sim_speed
-            radians = math.radians(angle)
-            velocity_x = power * math.cos(radians)
-            velocity_y = power * math.sin(radians)
-            distance_x = velocity_x * time
-            distance_y = (velocity_y * time - 0.5 * gravity * time**2)
-            ball_x = 50 + distance_x * scale
-            ball_y = 485 - distance_y * scale
-            # Detect successful basket
-            if not shot_scored:
-                if previous_ball_x < 650 <= ball_x:
-                    if 345 <= ball_y <= 380:
+            step = dt * sim_speed
+            prev_ball_x = ball_x
+            prev_ball_y = ball_y
+            r = basketball.radius
+            velocity_y += gravity * scale * step
+            ball_x += velocity_x * step
+            ball_y += velocity_y * step
+            # Detect successful shots
+            if not shot_scored and velocity_y > 0:
+                if prev_ball_y < 365 <= ball_y:
+                    fraction = (365 - prev_ball_y) / (ball_y - prev_ball_y)
+                    crossing_x = prev_ball_x + fraction * (ball_x - prev_ball_x)
+                    if 620 + r + rim_radius < crossing_x < 680 - r - rim_radius:
                         score += 2
-                        shots_made += 1
                         shot_scored = True
                         reset_simulation()
-
-
+            # Backboard Collision
+            ball_rect = pygame.Rect(ball_x - r, ball_y - r, r * 2, r * 2)
+            if ball_rect.colliderect(backboard):
+                if prev_ball_x <= backboard.left - r:
+                    ball_x = backboard.left - r
+                    velocity_x = -abs(velocity_x) * bounce
+                elif prev_ball_x >= backboard.right + r:
+                    ball_x = backboard.right + r
+                    velocity_x = abs(velocity_x) * bounce
+                elif prev_ball_y <= backboard.top - r:
+                    ball_y = backboard.top - r
+                    velocity_y = -abs(velocity_y) * bounce
+                elif prev_ball_y >= backboard.bottom + r:
+                    ball_y = backboard.bottom + r
+                    velocity_y = abs(velocity_y) * bounce
+            # Rim Collision
+            for rim_x, rim_y in [left_rim, right_rim]:
+                dx = ball_x - rim_x
+                dy = ball_y - rim_y
+                distance = math.hypot(dx, dy)
+                minimum_distance = r + rim_radius
+                if 0 < distance < minimum_distance:
+                    nx = dx / distance
+                    ny = dy / distance
+                    ball_x = rim_x + nx * minimum_distance
+                    ball_y = rim_y + ny * minimum_distance
+                    dot = velocity_x * nx + velocity_y * ny
+                    if dot < 0:
+                        velocity_x -= (1 + bounce) * dot * nx
+                        velocity_y -= (1 + bounce) * dot * ny
             # Ground collision
             if ball_y >= 485:
                 reset_simulation()
@@ -221,8 +251,7 @@ def main():
         draw_text(f"Angle: {angle} degrees", 30, 115)
         # Scoreboard
         draw_text(f"Score: {score}", 650, 30)
-        draw_text(f"Shots Made: {shots_made}", 650, 65)
-        draw_text(f"Shots Taken: {shots_taken}", 650, 100)
+        draw_text(f"Shots: {shots}", 650, 65)
         # Manual Guide
         draw_text("UP/DOWN = Change Power", 30, 160)
         draw_text("LEFT/RIGHT = Change Angle", 30, 190)
