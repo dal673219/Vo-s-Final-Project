@@ -72,6 +72,23 @@ def draw_text(text, x, y, color=black):
     image = font.render(text, True, color)
     screen.blit(image, (x, y))
 
+def draw_arrow(surface, color, start, end, width=3):
+
+    pygame.draw.line(surface, color, start, end, width)
+
+    arrow_angle = math.atan2(end[1] - start[1], end[0] - start[0])
+
+    arrow_length = 12
+    arrow_angle_size = math.pi / 6
+
+    left = (end[0] - arrow_length * math.cos(arrow_angle - arrow_angle_size),
+        end[1] - arrow_length * math.sin(arrow_angle - arrow_angle_size))
+
+    right = (end[0] - arrow_length * math.cos(arrow_angle + arrow_angle_size),
+        end[1] - arrow_length * math.sin(arrow_angle + arrow_angle_size))
+
+    pygame.draw.polygon(surface, color, [end, left, right])
+
 def main():
     global ball_x, ball_y, running_simulation, power, angle, time
 
@@ -126,18 +143,12 @@ def main():
                 if event.key == pygame.K_r:
                     reset_simulation()
         if running_simulation:
-
             time += dt * sim_speed
-
             radians = math.radians(angle)
-
             velocity_x = power * math.cos(radians)
             velocity_y = power * math.sin(radians)
-
             distance_x = velocity_x * time
-
             distance_y = (velocity_y * time - 0.5 * gravity * time**2)
-
             ball_x = 50 + distance_x * scale
             ball_y = 485 - distance_y * scale
 
@@ -156,6 +167,16 @@ def main():
         pygame.draw.rect(screen, gray,(0, 502, width, height - 502))
         pygame.draw.line(screen, black, (0, 500), (width, 500), 4)
         basketball.draw(screen)
+        if not running_simulation:
+            radians = math.radians(angle)
+            # Arrow length changes with power
+            arrow_length = power * 1.2
+            # Calculate arrow endpoint
+            arrow_end = (int(ball_x + arrow_length * math.cos(radians)),
+                int(ball_y - arrow_length * math.sin(radians)))
+            # Draw directional arrow
+            draw_arrow(screen, black, (int(ball_x), int(ball_y)), arrow_end,3)
+
         pygame.display.flip()
     pygame.quit()
     sys.exit()
