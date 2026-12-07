@@ -33,21 +33,21 @@ scale = 4
 sim_speed = 3
 
 class Basketball:
-    def __init__(self, x, y, radius):
+    def __init__(self, x, y, radius=20):
         self.x = x
         self.y = y
         self.radius = radius
-
+        self.name = "Basketball"
+        self.power_multiplier = 1.0
+        self.bounce = 0.65
     def draw(self, surface):
         x = int(self.x)
         y = int(self.y)
         r = self.radius
-
         pygame.draw.circle(surface, orange, (x,y), r)
         pygame.draw.circle(surface, black, (x,y), r, 2)
         pygame.draw.line(surface, black,(x, y - r), (x, y + r), 2)
-        pygame.draw.line(surface, black,(x - r, y), (x + r, y), 2)
-        
+        pygame.draw.line(surface, black,(x - r, y), (x + r, y), 2) 
         left_points = []
         for i in range(41):
             t = i / 40
@@ -55,7 +55,6 @@ class Basketball:
             py = y - r * 0.5 + r * t
             left_points.append((int(px), int(py)))
         pygame.draw.lines(surface, black, False, left_points, 2)
-
         right_points = []
         for i in range(41):
             t = i / 40
@@ -64,7 +63,41 @@ class Basketball:
             right_points.append((int(px), int(py)))
         pygame.draw.lines(surface, black, False, right_points, 2)
         pygame.draw.circle(surface, (255, 175, 80), (x - 5, y - 6),4)
+    def update_position(self, x, y):
+        self.x = x
+        self.y = y
 
+class TennisBall:
+    def __init__(self, x, y, radius=10):
+        self.x = x
+        self.y = y
+        self.radius = radius
+        self.name = "Tennis Ball"
+        self.power_multiplier = 1.5
+        self.bounce = 0.85
+    def draw(self, surface):
+        x = int(self.x)
+        y = int(self.y)
+        r = self.radius
+        # Tennis ball body
+        pygame.draw.circle(surface, (195, 220, 55), (x, y), r)
+        # Outline
+        pygame.draw.circle(surface, (100, 120, 30), (x, y), r, 1)
+        # Curved white seams
+        left_points = []
+        right_points = []
+        for i in range(41):
+            t = i / 40
+            py = y - r * 0.8 + r * 1.6 * t
+            left_x = x - r * 0.6 + r * 0.4 * math.sin(math.pi * t)
+            right_x = x + r * 0.6 - r * 0.4 * math.sin(math.pi * t)
+            left_points.append((int(left_x), int(py)))
+            right_points.append((int(right_x), int(py)))
+        pygame.draw.lines(surface, (255, 255, 255),
+                          False, left_points, 2)
+        pygame.draw.lines(surface, (255, 255, 255),
+                          False, right_points, 2)
+        
     def update_position(self, x, y):
         self.x = x
         self.y = y
@@ -120,7 +153,6 @@ def main():
     score = 0
     shots = 0
     shot_scored = False
-    basketball = Basketball(50, 485, 15)
     backboard = pygame.Rect(680, 300, 12, 100)
     left_rim = (620, 365)
     right_rim = (680, 365)
@@ -129,45 +161,52 @@ def main():
     velocity_x = 0
     velocity_y = 0
     ball_x = 50
-    ball_y = 485
+    ball_y = 500
+    ball = random.choice([Basketball, TennisBall])(ball_x, ball_y)
+    ball_y = 500 - ball.radius
+    ball.update_position(ball_x, ball_y)
     time = 0
     running = True
     running_simulation = False
     def reset_simulation():
         global time, ball_x, ball_y, running_simulation
+        nonlocal ball, velocity_x, velocity_y, shot_scored
         time = 0
         ball_x = 50
-        ball_y = 485
-        basketball.update_position(ball_x, ball_y)
+        # Randomly select a new ball
+        ball = random.choice([Basketball, TennisBall])(ball_x, 500)
+        # Position the ball on the ground
+        ball_y = 500 - ball.radius
+        ball.update_position(ball_x, ball_y)
+        # Reset physics
+        velocity_x = 0
+        velocity_y = 0
+        shot_scored = False
         running_simulation = False
     while running:
         dt = clock.tick(60) / 1000
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
-            if event.type == pygame.KEYDOWN:
+            if event.type == pygame.KEYDOWN and not running_simulation:
                 # Increase power
-                if event.key == pygame.K_UP:
+                if event.key == pygame.K_UP and not running_simulation:
                     power += 5
-                    reset_simulation()
                 # Decrease power
-                if event.key == pygame.K_DOWN:
+                if event.key == pygame.K_DOWN and not running_simulation:
                     power = max(5, power - 5)
-                    reset_simulation()
                 # Increase angle
-                if event.key == pygame.K_RIGHT:
+                if event.key == pygame.K_RIGHT and not running_simulation:
                     angle = min(90, angle + 5)
-                    reset_simulation()
                 # Decrease angle
-                if event.key == pygame.K_LEFT:
+                if event.key == pygame.K_LEFT and not running_simulation:
                     angle = max(0, angle - 5)
-                    reset_simulation()
                 # Throw basketball
-                if event.key == pygame.K_SPACE:
-                    reset_simulation()
+                if event.key == pygame.K_SPACE and not running_simulation:
                     radians = math.radians(angle)
-                    velocity_x = power * math.cos(radians) * scale
-                    velocity_y = -power * math.sin(radians) * scale
+                    effective_power = power * ball.power_multiplier
+                    velocity_x = effective_power * math.cos(radians) * scale
+                    velocity_y = -effective_power * math.sin(radians) * scale
                     shot_scored = False
                     shots += 1
                     running_simulation = True
@@ -179,10 +218,12 @@ def main():
             step = dt * sim_speed
             prev_ball_x = ball_x
             prev_ball_y = ball_y
-            r = basketball.radius
+            r = ball.radius
+            bounce = ball.bounce
             velocity_y += gravity * scale * step
             ball_x += velocity_x * step
             ball_y += velocity_y * step
+            ball.update_position(ball_x, ball_y)
             # Detect successful shots
             if not shot_scored and velocity_y > 0:
                 if prev_ball_y < 365 <= ball_y:
@@ -192,6 +233,7 @@ def main():
                         score += 2
                         shot_scored = True
                         reset_simulation()
+                        continue
             # Backboard Collision
             ball_rect = pygame.Rect(ball_x - r, ball_y - r, r * 2, r * 2)
             if ball_rect.colliderect(backboard):
@@ -223,23 +265,23 @@ def main():
                         velocity_x -= (1 + bounce) * dot * nx
                         velocity_y -= (1 + bounce) * dot * ny
             # Ground collision
-            if ball_y >= 485:
+            if ball_y >= 500 - ball.radius and velocity_y > 0:
                 reset_simulation()
             # Screen boundaries
             elif ball_x > width or ball_y < 0:
                 reset_simulation()
-            basketball.update_position(ball_x, ball_y)
+            ball.update_position(ball_x, ball_y)
 
         # Screen Draw
         screen.fill(sky_blue)
         pygame.draw.rect(screen, gray,(0, 502, width, height - 502))
         pygame.draw.line(screen, black, (0, 500), (width, 500), 4)
         draw_hoop(screen)
-        basketball.draw(screen)
+        ball.draw(screen)
         if not running_simulation:
             radians = math.radians(angle)
             # Arrow length changes with power
-            arrow_length = power * 1.2
+            arrow_length = power * ball.power_multiplier * 1.2
             # Calculate arrow endpoint
             arrow_end = (int(ball_x + arrow_length * math.cos(radians)),
                 int(ball_y - arrow_length * math.sin(radians)))
