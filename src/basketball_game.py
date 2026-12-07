@@ -30,7 +30,7 @@ gravity = 9.81
 scale = 4
 
 # Simulation Speed
-sim_speed = 1
+sim_speed = 3
 
 class Basketball:
     def __init__(self, x, y, radius):
@@ -117,6 +117,10 @@ def draw_hoop(surface):
 def main():
     global ball_x, ball_y, running_simulation, power, angle, time
 
+    score = 0
+    shots_made = 0
+    shots_taken = 0
+    shot_scored = False
     basketball = Basketball(50, 485, 15)
     ball_x = 50
     ball_y = 485
@@ -131,42 +135,44 @@ def main():
         ball_y = 485
         basketball.update_position(ball_x, ball_y)
         running_simulation = False
-    
+
+    previous_ball_x = ball_x
+
     while running:
         dt = clock.tick(60) / 1000
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
             if event.type == pygame.KEYDOWN:
-
                 # Increase power
                 if event.key == pygame.K_UP:
                     power += 5
                     reset_simulation()
-
                 # Decrease power
                 if event.key == pygame.K_DOWN:
                     power = max(5, power - 5)
                     reset_simulation()
-
                 # Increase angle
                 if event.key == pygame.K_RIGHT:
                     angle = min(90, angle + 5)
                     reset_simulation()
-
                 # Decrease angle
                 if event.key == pygame.K_LEFT:
                     angle = max(0, angle - 5)
                     reset_simulation()
-
                 # Throw basketball
                 if event.key == pygame.K_SPACE:
                     reset_simulation()
                     running_simulation = True
-
                 # Reset
                 if event.key == pygame.K_r:
                     reset_simulation()
+                if event.key == pygame.K_SPACE:
+                    reset_simulation()
+                    shot_scored = False
+                    shots_taken += 1
+                    running_simulation = True
+
         if running_simulation:
             time += dt * sim_speed
             radians = math.radians(angle)
@@ -176,15 +182,22 @@ def main():
             distance_y = (velocity_y * time - 0.5 * gravity * time**2)
             ball_x = 50 + distance_x * scale
             ball_y = 485 - distance_y * scale
+            # Detect successful basket
+            if not shot_scored:
+                if previous_ball_x < 650 <= ball_x:
+                    if 345 <= ball_y <= 380:
+                        score += 2
+                        shots_made += 1
+                        shot_scored = True
+                        reset_simulation()
+
 
             # Ground collision
             if ball_y >= 485:
                 reset_simulation()
-
             # Screen boundaries
             elif ball_x > width or ball_y < 0:
                 reset_simulation()
-
             basketball.update_position(ball_x, ball_y)
 
         # Screen Draw
@@ -202,10 +215,15 @@ def main():
                 int(ball_y - arrow_length * math.sin(radians)))
             # Draw directional arrow
             draw_arrow(screen, black, (int(ball_x), int(ball_y)), arrow_end,3)
-        # Manual Guide
+        # Power & Angle Display
         draw_text("Basketball Game", 280, 25)
         draw_text(f"Power: {power} m/s", 30, 80)
         draw_text(f"Angle: {angle} degrees", 30, 115)
+        # Scoreboard
+        draw_text(f"Score: {score}", 650, 30)
+        draw_text(f"Shots Made: {shots_made}", 650, 65)
+        draw_text(f"Shots Taken: {shots_taken}", 650, 100)
+        # Manual Guide
         draw_text("UP/DOWN = Change Power", 30, 160)
         draw_text("LEFT/RIGHT = Change Angle", 30, 190)
         draw_text("SPACE = Throw Basketball", 30, 220)
