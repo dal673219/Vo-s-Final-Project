@@ -22,6 +22,14 @@ black = (20, 20, 20)
 orange = (230, 110, 25)
 dark_orange = (180, 65, 10)
 white = (255, 255, 255)
+confetti_colors = [
+    (255, 50, 50),     # Red
+    (50, 255, 50),     # Green
+    (50, 100, 255),    # Blue
+    (255, 230, 50),    # Yellow
+    (180, 50, 255),    # Purple
+    (255, 100, 200)    # Pink
+]
 
 # Physics inputs
 power = 50
@@ -30,7 +38,7 @@ gravity = 9.81
 scale = 4
 
 # Simulation Speed
-sim_speed = 3
+sim_speed = 2.5
 
 class Basketball:
     def __init__(self, x, y, radius=20):
@@ -102,6 +110,31 @@ class TennisBall:
         self.x = x
         self.y = y
 
+class Confetti:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+        # Random movement
+        self.velocity_x = random.uniform(-180, 180)
+        self.velocity_y = random.uniform(-300, -80)
+        # Random appearance
+        self.color = random.choice(confetti_colors)
+        self.size = random.randint(3, 7)
+        # Duration in seconds
+        self.lifetime = random.uniform(1.5, 2.5)
+    def update(self, dt):
+        # Gravity
+        self.velocity_y += 200 * dt
+        # Update position
+        self.x += self.velocity_x * dt
+        self.y += self.velocity_y * dt
+        # Decrease remaining lifetime
+        self.lifetime -= dt
+    def draw(self, surface):
+        pygame.draw.rect(surface,self.color,
+            (int(self.x), int(self.y),
+             self.size, self.size))
+        
 def draw_text(text, x, y, color=black):
 
     image = font.render(text, True, color)
@@ -153,6 +186,7 @@ def main():
     score = 0
     shots = 0
     shot_scored = False
+    confetti_particles = []
     backboard = pygame.Rect(680, 300, 12, 100)
     left_rim = (620, 365)
     right_rim = (680, 365)
@@ -232,22 +266,47 @@ def main():
                     if 620 + r + rim_radius < crossing_x < 680 - r - rim_radius:
                         score += 2
                         shot_scored = True
+                        for i in range(100):
+                            confetti_particles.append(Confetti(650, 365))
                         reset_simulation()
                         continue
             # Backboard Collision
-            ball_rect = pygame.Rect(ball_x - r, ball_y - r, r * 2, r * 2)
-            if ball_rect.colliderect(backboard):
-                if prev_ball_x <= backboard.left - r:
-                    ball_x = backboard.left - r
+            # Collision boundaries accounting for ball radius
+            left = backboard.left - r
+            right = backboard.right + r
+            top = backboard.top - r
+            bottom = backboard.bottom + r
+            # Collision with the front of the backboard
+            if velocity_x > 0 and prev_ball_x <= left <= ball_x:
+                fraction = (left - prev_ball_x) / (ball_x - prev_ball_x)
+                collision_y = prev_ball_y + fraction * (ball_y - prev_ball_y)
+                if top <= collision_y <= bottom:
+                    ball_x = left
+                    ball_y = collision_y
                     velocity_x = -abs(velocity_x) * bounce
-                elif prev_ball_x >= backboard.right + r:
-                    ball_x = backboard.right + r
+            # Collision with the back of the backboard
+            elif velocity_x < 0 and prev_ball_x >= right >= ball_x:
+                fraction = (right - prev_ball_x) / (ball_x - prev_ball_x)
+                collision_y = prev_ball_y + fraction * (ball_y - prev_ball_y)
+                if top <= collision_y <= bottom:
+                    ball_x = right
+                    ball_y = collision_y
                     velocity_x = abs(velocity_x) * bounce
-                elif prev_ball_y <= backboard.top - r:
-                    ball_y = backboard.top - r
+            # Collision with the top of the backboard
+            if velocity_y > 0 and prev_ball_y <= top <= ball_y:
+                fraction = (top - prev_ball_y) / (ball_y - prev_ball_y)
+                collision_x = prev_ball_x + fraction * (ball_x - prev_ball_x)
+                if left <= collision_x <= right:
+                    ball_x = collision_x
+                    ball_y = top
                     velocity_y = -abs(velocity_y) * bounce
-                elif prev_ball_y >= backboard.bottom + r:
-                    ball_y = backboard.bottom + r
+            # Collision with the bottom of the backboard
+            elif velocity_y < 0 and prev_ball_y >= bottom >= ball_y:
+                fraction = (bottom - prev_ball_y) / (ball_y - prev_ball_y)
+                collision_x = prev_ball_x + fraction * (ball_x - prev_ball_x)
+                if left <= collision_x <= right:
+                    ball_x = collision_x
+                    ball_y = bottom
                     velocity_y = abs(velocity_y) * bounce
             # Rim Collision
             for rim_x, rim_y in [left_rim, right_rim]:
@@ -271,13 +330,20 @@ def main():
             elif ball_x > width or ball_y < 0:
                 reset_simulation()
             ball.update_position(ball_x, ball_y)
-
+        # Update confetti particles
+        for particle in confetti_particles:
+            particle.update(dt)
+        # Remove expired particles
+        confetti_particles = [particle for particle in confetti_particles
+            if particle.lifetime > 0]
         # Screen Draw
         screen.fill(sky_blue)
         pygame.draw.rect(screen, gray,(0, 502, width, height - 502))
         pygame.draw.line(screen, black, (0, 500), (width, 500), 4)
         draw_hoop(screen)
         ball.draw(screen)
+        for particle in confetti_particles:
+            particle.draw(screen)
         if not running_simulation:
             radians = math.radians(angle)
             # Arrow length changes with power
