@@ -237,16 +237,16 @@ def main():
                 running = False
             if event.type == pygame.KEYDOWN and not running_simulation:
                 # Increase power
-                if event.key == pygame.K_UP and not running_simulation:
+                if event.key == pygame.K_RIGHT and not running_simulation:
                     power += 5
                 # Decrease power
-                if event.key == pygame.K_DOWN and not running_simulation:
+                if event.key == pygame.K_LEFT and not running_simulation:
                     power = max(5, power - 5)
                 # Increase angle
-                if event.key == pygame.K_RIGHT and not running_simulation:
+                if event.key == pygame.K_UP and not running_simulation:
                     angle = min(90, angle + 5)
                 # Decrease angle
-                if event.key == pygame.K_LEFT and not running_simulation:
+                if event.key == pygame.K_DOWN and not running_simulation:
                     angle = max(0, angle - 5)
                 # Throw basketball
                 if event.key == pygame.K_SPACE and not running_simulation:
@@ -374,8 +374,8 @@ def main():
         draw_text(f"Score: {score}", 650, 30)
         draw_text(f"Shots: {shots}", 650, 65)
         # Manual Guide
-        draw_text("UP/DOWN = Change Power", 30, 160)
-        draw_text("LEFT/RIGHT = Change Angle", 30, 190)
+        draw_text("UP/DOWN = Change Angle", 30, 160)
+        draw_text("LEFT/RIGHT = Change Power", 30, 190)
         draw_text("SPACE = Throw Basketball", 30, 220)
         draw_text("R = Randomize Ball", 30, 250)
         pygame.display.flip()
