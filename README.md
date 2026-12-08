@@ -1,4 +1,4 @@
-# Vo-s-Final-Project
+# Randomizer BasketBall Game
 Alexander Vo's Final Project for 2305.0W1 Programming for Digital Arts Fall 2026
 
 https://github.com/dal673219/Vo-s-Final-Project
