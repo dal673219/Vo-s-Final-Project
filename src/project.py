@@ -8,7 +8,7 @@ pygame.init()
 # Screen Settings
 width = 800
 height = 600
-pygame.display.set_caption("BasketBall Game")
+pygame.display.set_caption("Randomizer BasketBall Game")
 screen = pygame.display.set_mode((width, height))
 
 clock = pygame.time.Clock()
@@ -382,7 +382,7 @@ def main():
             # Draw directional arrow
             draw_arrow(screen, black, (int(ball_x), int(ball_y)), arrow_end,3)
         # Power & Angle Display
-        draw_text("Basketball Game", 280, 25)
+        draw_text("Ramdomizer Basketball Game", 280, 25)
         draw_text(f"Power: {power} m/s", 30, 80)
         draw_text(f"Angle: {angle} degrees", 30, 115)
         # Scoreboard
