@@ -233,6 +233,15 @@ def main():
         velocity_y = 0
         shot_scored = False
         running_simulation = False
+
+    def restart_game():
+        nonlocal score, shots, time_remaining, game_over
+        score = 0
+        shots = 0
+        time_remaining = time_limit
+        game_over = False
+        confetti_particles.clear()
+        reset_simulation()
     while running:
         dt = clock.tick(60) / 1000
         if not game_over:
@@ -264,7 +273,9 @@ def main():
                     shot_scored = False
                     shots += 1
                     running_simulation = True
-
+                if event.key == pygame.K_r:
+                    if game_over:
+                        restart_game()
         if running_simulation and not game_over:
             step = dt * sim_speed
             prev_ball_x = ball_x
@@ -381,6 +392,7 @@ def main():
         if game_over:
             draw_text("GAME OVER!", 300, 250)
             draw_text(f"Final Score: {score}", 300, 285)
+            draw_text("Press R to Play Again", 300, 355)
         # Manual Guide
         draw_text("UP/DOWN = Change Angle", 30, 160)
         draw_text("LEFT/RIGHT = Change Power", 30, 190)
